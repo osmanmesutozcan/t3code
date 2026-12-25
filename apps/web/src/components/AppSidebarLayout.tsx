@@ -388,35 +388,46 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   );
 
   return (
-    <div
-      ref={appShellCommandsRef}
-      className={cn(
-        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
-        mobileSidebarSheetMounted && "hidden",
-      )}
-      data-sidebar-control=""
-    >
-      {showSidebar ? (
-        <SharedTooltipTrigger
-          render={
-            <SidebarTrigger
-              variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
-              className={cn(
-                "pointer-events-auto",
-                isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
-              )}
-              aria-label={gt`Toggle main sidebar`}
-            />
-          }
-          label={
-            shortcutLabel
-              ? gt`Toggle main sidebar (${{ shortcut: shortcutLabel }})`
-              : gt`Toggle main sidebar`
-          }
-          side="bottom"
+    <>
+      {/* Drag regions apply in document order, so the page header under the open sidebar would
+          swallow clicks on the sidebar's own header buttons without this later no-drag area. */}
+      {isElectron && showSidebar && isSidebarVisible ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed top-0 left-0 hidden h-[var(--workspace-topbar-height)] w-(--sidebar-width) [-webkit-app-region:no-drag] md:block"
+          data-slot="sidebar-overlay-no-drag"
         />
       ) : null}
-    </div>
+      <div
+        ref={appShellCommandsRef}
+        className={cn(
+          "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
+          mobileSidebarSheetMounted && "hidden",
+        )}
+        data-sidebar-control=""
+      >
+        {showSidebar ? (
+          <SharedTooltipTrigger
+            render={
+              <SidebarTrigger
+                variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
+                className={cn(
+                  "pointer-events-auto",
+                  isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
+                )}
+                aria-label={gt`Toggle main sidebar`}
+              />
+            }
+            label={
+              shortcutLabel
+                ? gt`Toggle main sidebar (${{ shortcut: shortcutLabel }})`
+                : gt`Toggle main sidebar`
+            }
+            side="bottom"
+          />
+        ) : null}
+      </div>
+    </>
   );
 }
 
@@ -489,6 +500,7 @@ export function AppSidebarLayout({
             <Sidebar
               side="left"
               collapsible="offcanvas"
+              overlay
               data-app-sidebar=""
               {...sidebarArea}
               role="navigation"

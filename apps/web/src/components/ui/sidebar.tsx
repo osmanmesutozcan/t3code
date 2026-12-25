@@ -301,6 +301,7 @@ function Sidebar({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
+  overlay = false,
   resizable = false,
   className,
   children,
@@ -309,6 +310,8 @@ function Sidebar({
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
+  /** Opens over the page instead of pushing it aside. */
+  overlay?: boolean;
   resizable?: boolean | SidebarResizableOptions;
 }) {
   const { isMobile, state, openMobile, setOpenMobile, setMobileSheetMounted } = useSidebar();
@@ -412,6 +415,8 @@ function Sidebar({
             variant === "floating" || variant === "inset"
               ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
               : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+            // A max-width also beats the inline width that resize drags write to the gap.
+            overlay && "max-w-0",
           )}
           data-slot="sidebar-gap"
         />
@@ -425,6 +430,8 @@ function Sidebar({
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
               : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+            // Above page content and the browser preview (up to z-40), below the toggle and dialogs (z-50).
+            overlay && "z-45 group-data-[state=expanded]:shadow-xl",
             className,
           )}
           data-slot="sidebar-container"

@@ -6,6 +6,7 @@ import "~/index.css";
 import { act, render, stubGlobal } from "../../test/render";
 import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./ui/sidebar";
 import { __setClientSettingsForTests } from "../hooks/useSettings";
+import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "../workspaceTitlebar";
 
 vi.mock(import("../state/server"), async (original) => {
   const actual = await original();
@@ -27,7 +28,7 @@ describe("sidebar toggle shortcut", () => {
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
     await using screen = await render(
       <AppSidebarLayout>
-        <div data-terminal-owner="drawer">
+        <div className="ml-auto" data-terminal-owner="drawer">
           <textarea aria-label="Terminal input" />
         </div>
         <button type="button">Outside</button>
@@ -122,4 +123,61 @@ it("disables macOS window dragging in native fullscreen and restores it on exit"
   expect(region()).not.toBe("drag");
   await act(() => setFullscreen(false));
   expect(region()).toBe("drag");
+});
+
+it("opens over the page without moving the content or its title bar", async () => {
+  await page.viewport(1280, 800);
+  // Earlier tests leave their saved open state behind.
+  localStorage.removeItem("chat_thread_sidebar_open");
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+  await using screen = await render(
+    <AppSidebarLayout>
+      <main className="relative min-w-0 flex-1" data-testid="content">
+        <header className={COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS}>
+          <h1 data-testid="title">Thread</h1>
+        </header>
+      </main>
+    </AppSidebarLayout>,
+  );
+  const find = (selector: string) => screen.container.querySelector<HTMLElement>(selector)!;
+  const wrapper = find('[data-slot="sidebar-wrapper"]');
+  const panel = find('[data-slot="sidebar-container"]');
+  const measure = () =>
+    ["content", "title"].map((id) => {
+      const { left, width } = find(`[data-testid="${id}"]`).getBoundingClientRect();
+      return { left, width };
+    });
+
+  expect(wrapper.dataset.sidebarState).toBe("expanded");
+  const before = measure();
+  expect(before[0]).toEqual({ left: 0, width: 1280 });
+  const { width, height } = panel.getBoundingClientRect();
+  expect(panel.contains(document.elementFromPoint(width / 2, height / 2))).toBe(true);
+
+  const rail = find('[data-slot="sidebar-rail"]');
+  const drag = (type: string, clientX: number) =>
+    act(async () => {
+      rail.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          buttons: type === "pointerup" ? 0 : 1,
+          clientX,
+          clientY: 300,
+          pointerId: 1,
+          pointerType: "mouse",
+        }),
+      );
+    });
+  using _capture = vi.spyOn(rail, "setPointerCapture").mockImplementation(() => {});
+  await drag("pointerdown", width);
+  await drag("pointermove", width + 80);
+  await vi.waitFor(() => expect(panel.getBoundingClientRect().width).toBeGreaterThan(width));
+  expect(measure()).toEqual(before);
+  await drag("pointerup", width + 80);
+  expect(measure()).toEqual(before);
+
+  await userEvent.click(screen.getByRole("button", { name: /Toggle main sidebar/ }));
+  await vi.waitFor(() => expect(wrapper.dataset.sidebarState).toBe("collapsed"));
+  expect(measure()).toEqual(before);
 });
