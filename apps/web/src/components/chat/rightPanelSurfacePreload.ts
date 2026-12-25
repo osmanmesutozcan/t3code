@@ -16,6 +16,12 @@ export const loadThreadPullRequestsPanel = () =>
     default: module.ThreadPullRequestsPanel,
   }));
 
+export const loadOfficeCanvasPanel = () => import("../office/OfficeCanvasPanel");
+
+export function preloadOfficeCanvasPanel(): void {
+  preloadChunk(loadOfficeCanvasPanel);
+}
+
 export function preloadPullRequestDetailPanel(): void {
   preloadChunk(loadPullRequestDetailPanel);
 }
@@ -38,6 +44,9 @@ export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void 
       return;
     case "pull-requests":
       preloadThreadPullRequestsPanel();
+      return;
+    case "office":
+      preloadOfficeCanvasPanel();
       return;
     default:
       return;

@@ -10,6 +10,7 @@ import {
   type ShortcutMatchContext,
 } from "../../keybindings";
 import { isEditableFocused } from "../../lib/editableFocus";
+import { officeCanvasTakesKey } from "../../lib/officeCanvasKeys";
 import { eventDocument, isElementOfAnyWindow, useOwnerWindow } from "../../lib/ownerWindow";
 import { isTerminalCloseConfirmPending } from "../../lib/terminalCloseConfirm";
 import {
@@ -220,7 +221,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       event.stopPropagation();
       return;
     }
-    if (!input.enabled || isCommandPaletteOpen(view)) return;
+    if (!input.enabled || isCommandPaletteOpen(view) || officeCanvasTakesKey(event)) return;
     const inSideChatPane = sideChatOwnerFor(event.target) !== null;
     if (!inSideChatPane && handleFindShortcut(event)) return;
     const terminalFocusOwner = getTerminalFocusOwner(doc);

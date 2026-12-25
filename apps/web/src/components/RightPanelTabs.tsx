@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
+  preloadOfficeCanvasPanel,
   preloadPullRequestDetailPanel,
   preloadRightPanelSurface,
   preloadThreadPullRequestsPanel,
@@ -52,6 +53,7 @@ import {
   ChevronRight,
   FileDiff,
   Files,
+  FrameIcon,
   Globe2,
   MessagesSquare,
   Plus,
@@ -185,6 +187,8 @@ export interface RightPanelTabsProps {
   onAddDevice: () => void;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
+  /** Absent where Office canvases are not offered. */
+  onAddOffice?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -379,6 +383,8 @@ function RightPanelEmptyState(props: {
   onAddDevice: () => void;
   /** Absent where subagents are not offered. */
   onAddSubagents?: (() => void) | undefined;
+  /** Absent where Office canvases are not offered. */
+  onAddOffice?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -466,6 +472,20 @@ function RightPanelEmptyState(props: {
             available: props.subagentsAvailable,
             disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.subagents),
             onClick: props.onAddSubagents,
+          },
+        ]
+      : []),
+    ...(props.onAddOffice
+      ? [
+          {
+            label: msg("Office canvas"),
+            description: msg("Open and edit an Office canvas beside the chat."),
+            icon: FrameIcon,
+            shortcut: "O",
+            available: true,
+            disabledReason: "",
+            onPreload: preloadOfficeCanvasPanel,
+            onClick: props.onAddOffice,
           },
         ]
       : []),
@@ -683,6 +703,8 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "office":
+      return resolve(msg("Office canvas"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -800,6 +822,8 @@ function SurfaceIcon({
           ) : null}
         </>
       );
+    case "office":
+      return <FrameIcon className="size-3 shrink-0" />;
     case "issue":
       return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "thread":
@@ -1433,6 +1457,19 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           },
         ]
       : []),
+    ...(props.onAddOffice
+      ? [
+          {
+            label: msg("Office canvas"),
+            icon: FrameIcon,
+            shortcut: "O",
+            available: true,
+            disabledReason: "",
+            onPreload: preloadOfficeCanvasPanel,
+            onClick: props.onAddOffice,
+          },
+        ]
+      : []),
     ...(props.onAddSideChat
       ? [
           {
@@ -1991,6 +2028,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}
             onAddSubagents={props.onAddSubagents}
+            onAddOffice={props.onAddOffice}
             onAddSideChat={props.onAddSideChat}
             browserAvailable={props.browserAvailable}
             terminalAvailable={props.terminalAvailable}

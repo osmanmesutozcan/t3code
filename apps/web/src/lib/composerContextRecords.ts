@@ -66,6 +66,7 @@ import {
   normalizeTerminalContextText,
   type TerminalContextDraft,
 } from "./terminalContext";
+import { isOfficeCanvasContext } from "./officeCanvasContext";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import type { MessageResolver } from "~/i18n/messages";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -124,6 +125,7 @@ export function reviewCommentContextLabel(
   if (isPullRequestSummaryContext(comment) && pullRequestNumber !== null) {
     return `#${pullRequestNumber}`;
   }
+  if (isOfficeCanvasContext(comment)) return comment.rangeLabel;
   const diffRange = /^([+-]?)(\d+)(?: to \1(\d+))?$/u.exec(comment.rangeLabel);
   const rangeLabel = diffRange
     ? diffRangeLabel(diffRange[2]!, diffRange[3], diffRange[1] === "-", resolve)
@@ -137,6 +139,7 @@ const REVIEW_SECTION_TITLES: ReadonlyMap<string, string> = new Map([
   ["File comment", msg("File comment")],
   ["File excerpt", msg("File excerpt")],
   ["Review guide", msg("Review guide")],
+  ["Office canvas", msg("Office canvas")],
 ]);
 
 /** A stored review comment `sectionTitle` for display; the record itself stays English. */

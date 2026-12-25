@@ -120,6 +120,10 @@ catalog:
   unified: 11.0.5
 
 overrides:
+  # Office's canvas packages depend on each other as workspace packages; build them in that checkout.
+  "@office/canvas-core": "file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core"
+  "@office/canvas-react": "file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react"
+  "@office/ui": "file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui"
   # Pin every patched package, including transitive dependencies, so lockfile-free
   # release installs cannot drift past the patch. Update these with patchedDependencies.
   react-native-image-viewing: 0.2.2
@@ -365,6 +369,12 @@ peerDependencyRules:
     "ws@7>utf-8-validate": "6"
     # blume 2.2.7 pins oxc-transform-react 0.145 beside a plugin-react that asks for 0.152+.
     "@vitejs/plugin-react>oxc-transform-react": "0.145"
+    # Office's canvas packages ask for newer Base UI and older icons than ours, but use only
+    # parts both versions have.
+    "@office/canvas-react>@base-ui/react": "1"
+    "@office/ui>@base-ui/react": "1"
+    "@office/canvas-react>lucide-react": "0"
+    "@office/ui>lucide-react": "0"
 
 # pnpm 12 links agent skills that dependencies ship into .claude/skills once
 # approved. We curate our own skills, so deny these to keep installs quiet.

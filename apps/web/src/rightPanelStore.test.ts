@@ -59,6 +59,20 @@ describe("rightPanelStore", () => {
     );
   });
 
+  it("keeps the open Office canvas across a reload, and lists canvases again on null", async () => {
+    const office = () =>
+      selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, refA);
+    const store = useRightPanelStore.getState();
+    store.open(refA, "office");
+    expect(office()).toEqual({ id: "office", kind: "office" });
+    store.setOfficeCanvas(refA, "checkout");
+    store.open(refA, "office");
+    await reloadRightPanelStore();
+    expect(office()).toEqual({ id: "office", kind: "office", canvasSlug: "checkout" });
+    useRightPanelStore.getState().setOfficeCanvas(refA, null);
+    expect(office()).toEqual({ id: "office", kind: "office" });
+  });
+
   it("records single and bulk tab closes, newest first", () => {
     const store = useRightPanelStore.getState();
     const pr = pullRequestSurface({

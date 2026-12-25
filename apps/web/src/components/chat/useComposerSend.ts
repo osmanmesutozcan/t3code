@@ -175,6 +175,7 @@ import type { ComposerThreadTarget } from "../../composerDraftStore";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import type { SessionPhase } from "../../types";
 import type { DraftSessionState } from "../../composerDraftStore";
+import { flushOfficeCanvases } from "../../lib/officeCanvasFlush";
 import { draftSendGroup } from "../../lib/draftThreadGroup";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import type { useLogicalProjectEnvironments } from "../../hooks/useLogicalProjectEnvironments";
@@ -527,7 +528,7 @@ export function useComposerSend(input: ComposerSendInput) {
       ? detachedOverride.sendContext
       : composerRef.current?.getSendContext();
     // `/side` beats an open question and a plan follow-up, which would send the text to main.
-    const sideChatCommand =
+    let sideChatCommand =
       sendCtx && !directAnnotation && !queuedRunEdit.isEditing
         ? parseSideChatCommand(promptAtSend)
         : null;
@@ -633,11 +634,23 @@ export function useComposerSend(input: ComposerSendInput) {
       );
       return;
     }
+    const readDraft = () => useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
+    const hadDraft = readDraft() !== null;
+    // The agent may read a canvas as soon as the turn starts, so its last edits are saved first.
+    const canvasFlush = flushOfficeCanvases();
+    if (canvasFlush) {
+      sendInFlightRef.current = true;
+      await canvasFlush;
+      sendInFlightRef.current = false;
+    }
     const heldForImages = directAnnotation ? null : holdComposerSend(composerDraftTarget);
-    if (heldForImages) {
-      if ((await heldForImages).status === "cancelled") return;
-      const draftAfterHold = useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
-      if (!draftAfterHold) return;
+    if (heldForImages && (await heldForImages).status === "cancelled") return;
+    const draftAfterHold = heldForImages || canvasFlush ? readDraft() : null;
+    // Cleared while waiting. Dictation and direct annotations carry their content outside the draft.
+    const sendsOnlyDraft = !detachedOverride && !directAnnotation;
+    if (!draftAfterHold && (heldForImages || (hadDraft && canvasFlush && sendsOnlyDraft))) return;
+    // An open question's answer lives apart from this draft, which must not replace it.
+    if (draftAfterHold && !(canvasFlush && sendCtx?.answeringPendingUserInput)) {
       // A dictation sent after leaving the thread carries its transcript outside the draft.
       promptAtSend = detachedOverride ? detachedOverride.prompt : draftAfterHold.prompt;
       if (sendCtx) {
@@ -652,6 +665,10 @@ export function useComposerSend(input: ComposerSendInput) {
           threadContexts: draftAfterHold.threadContexts,
           environmentContexts: draftAfterHold.environmentContexts,
         };
+      }
+      if (sideChatCommand) {
+        sideChatCommand = parseSideChatCommand(promptAtSend);
+        if (!sideChatCommand) return;
       }
     }
     const startDraftAttachmentUploads = (

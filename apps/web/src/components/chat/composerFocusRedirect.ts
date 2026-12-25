@@ -1,5 +1,6 @@
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 import { eventDocument, isElementOfAnyWindow } from "~/lib/ownerWindow";
+import { OFFICE_CANVAS_PANEL_ATTRIBUTE } from "~/lib/officeCanvasKeys";
 import { splitTransferredFiles } from "./workspaceFileDrop";
 
 export const TYPE_TO_FOCUS_EDITABLE_SELECTOR = [
@@ -11,6 +12,7 @@ export const TYPE_TO_FOCUS_EDITABLE_SELECTOR = [
   '[role="textbox"]',
 ].join(",");
 const TYPE_TO_FOCUS_INTERACTIVE_SELECTOR = [
+  `[${OFFICE_CANVAS_PANEL_ATTRIBUTE}]`,
   "button",
   "a[href]",
   "summary",

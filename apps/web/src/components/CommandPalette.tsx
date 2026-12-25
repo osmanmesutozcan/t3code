@@ -73,6 +73,7 @@ import {
   FileSearchIcon,
   FolderGit2Icon,
   FolderIcon,
+  FrameIcon,
   FolderPlusIcon,
   MessageSquareDashedIcon,
   LinkIcon,
@@ -1864,6 +1865,16 @@ function OpenCommandPaletteDialog(props: {
       icon: <BotIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "subagents");
+      },
+    });
+    actionItems.push({
+      kind: "action",
+      value: "action:open-office-canvas",
+      searchTerms: ["office", "canvas", "canvases", "design", "panel"],
+      title: gt`Show Office canvas`,
+      icon: <FrameIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        useRightPanelStore.getState().open(threadRef, "office");
       },
     });
   }

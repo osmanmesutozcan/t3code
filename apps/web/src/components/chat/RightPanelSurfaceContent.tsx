@@ -35,6 +35,7 @@ import { PullRequestDetailGhost } from "../pullRequest/PullRequestGhosts";
 import { PullRequestsUnavailableState } from "../pullRequest/PullRequestsUnavailableState";
 import {
   loadIssueDetailPanel,
+  loadOfficeCanvasPanel,
   loadPullRequestDetailPanel,
   loadThreadPullRequestsPanel,
 } from "./rightPanelSurfacePreload";
@@ -49,6 +50,7 @@ const DevicePanel = lazy(() =>
 const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
 const PullRequestDetailPanel = lazy(() => trackRequiredChunkLoad(loadPullRequestDetailPanel));
 const IssueDetailPanel = lazy(() => trackRequiredChunkLoad(loadIssueDetailPanel));
+const OfficeCanvasPanel = lazy(() => trackRequiredChunkLoad(loadOfficeCanvasPanel));
 const ThreadPullRequestsPanel = lazy(() => trackRequiredChunkLoad(loadThreadPullRequestsPanel));
 
 type RightPanelTerminalProps = Omit<
@@ -266,6 +268,17 @@ export function RightPanelSurfaceContent(props: {
       );
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+    case "office":
+      return (
+        <Suspense fallback={null}>
+          <OfficeCanvasPanel
+            key={scopedThreadKey(threadRef)}
+            threadRef={threadRef}
+            canvasSlug={surface.canvasSlug}
+            composerDraftTarget={props.composerDraftTarget}
+          />
+        </Suspense>
+      );
     case "thread":
       // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
       return (

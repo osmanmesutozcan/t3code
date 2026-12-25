@@ -20,7 +20,7 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@t3tools/shared/video";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { InlineAudioPreview } from "./files/InlineAudioPreview";
-import { MessageCircleIcon, MousePointerClickIcon, QuoteIcon } from "lucide-react";
+import { FrameIcon, MessageCircleIcon, MousePointerClickIcon, QuoteIcon } from "lucide-react";
 import { createContext, type ReactElement, type ReactNode, use } from "react";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
@@ -49,6 +49,7 @@ import {
   terminalContextReference,
   uploadedAttachmentContextRecord,
 } from "~/lib/composerContextRecords";
+import { isOfficeCanvasContext } from "~/lib/officeCanvasContext";
 import type { TerminalContextDraft } from "~/lib/terminalContext";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { isQueuedFileAttachment, isQueuedImageAttachment } from "./chat/queuedMessageEdit";
@@ -379,6 +380,7 @@ function ReviewCommentContextChip(props: {
 }) {
   const messages = useMessages();
   const isFileQuote = !props.isPullRequest && isFileQuoteReviewComment(props.record);
+  const isOfficeCanvas = isOfficeCanvasContext(props.record);
   return (
     <ContextChip
       icon={
@@ -386,6 +388,8 @@ function ReviewCommentContextChip(props: {
           <PullRequestGlyph.pullRequest />
         ) : isFileQuote ? (
           <QuoteIcon />
+        ) : isOfficeCanvas ? (
+          <FrameIcon />
         ) : (
           <MessageCircleIcon />
         )
@@ -396,7 +400,9 @@ function ReviewCommentContextChip(props: {
           ? pullRequestContextKindLabel(props.record, messages)
           : isFileQuote
             ? msg("File excerpt")
-            : msg("Review comment")
+            : isOfficeCanvas
+              ? msg("Office canvas")
+              : msg("Review comment")
       }
       details={<ComposerReviewCommentDetails comment={props.record} />}
       detailsMode={props.detailsMode}

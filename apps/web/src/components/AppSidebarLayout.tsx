@@ -26,6 +26,7 @@ import {
   shortcutLabelForCommand,
 } from "../keybindings";
 import { isEditableFocused } from "../lib/editableFocus";
+import { officeCanvasTakesKey } from "../lib/officeCanvasKeys";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isTerminalFocused } from "../lib/terminalFocus";
 import { isModelPickerOpen } from "../modelPickerVisibility";
@@ -246,6 +247,7 @@ function registerThreadUndoCommands(
       capture: true,
       when: threadSidebarShown,
       onKeyDown: (event) => {
+        if (officeCanvasTakesKey(event)) return false;
         // Cancel a held key's repeats so they cannot fall through to the
         // editor's own undo, even after the last notice is gone.
         if (event.repeat) {

@@ -332,6 +332,9 @@ catalogs:
       version: 11.0.5
 
 overrides:
+  '@office/canvas-core': file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
+  '@office/canvas-react': file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react
+  '@office/ui': file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui
   react-native-image-viewing: 0.2.2
   '@react-native/normalize-colors': 0.88.1
   '@exodus/bytes': 1.15.1
@@ -1403,6 +1406,12 @@ importers:
       '@noble/hashes':
         specifier: 'catalog:'
         version: 1.8.0
+      '@office/canvas-core':
+        specifier: file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
+        version: file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
+      '@office/canvas-react':
+        specifier: file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react
+        version: file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
         version: 1.7.0-beta.4(patch_hash=5eae399aa4f300d5c757e3bb1a3d17bb2425f338aafcd71f21cfe34cb5e63389)(@shikijs/themes@4.6.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -5962,6 +5971,25 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@office/canvas-core@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core':
+    resolution: {directory: ../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core, type: directory}
+
+  '@office/canvas-react@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react':
+    resolution: {directory: ../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react, type: directory}
+    peerDependencies:
+      '@base-ui/react': ^1.10.0
+      lucide-react: ^0.511.0
+      react: ^19.1.0
+      react-dom: ^19.1.0
+
+  '@office/ui@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui':
+    resolution: {directory: ../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui, type: directory}
+    peerDependencies:
+      '@base-ui/react': ^1.10.0
+      lucide-react: ^0.511.0
+      react: ^19.1.0
+      react-dom: ^19.1.0
 
   '@opencode-ai/sdk@1.15.13':
     resolution: {integrity: sha512-4TwojIoQ8EG6/mVBuUVYZXiFcwNmiiytEnjnvyuvSJjGwFIlw2YIBFxtSVC3FbwwbwHT63teh1RHiQUUC4U5xw==}
@@ -13603,6 +13631,12 @@ packages:
   react-is@19.2.7:
     resolution: {integrity: sha512-kZFnouyVv7eP/Phmrlo9FK+zcAdriZJvzxXHF1Sl1P377WSGe2G/JxVolhTrB/jeV47lKImhNUsijjHAAbcl/A==}
 
+  react-markdown@10.1.0:
+    resolution: {integrity: sha512-qKxVopLT/TyA6BX3Ue5NwabOsAzm0Q7kAPwq6L+wWDwisYs7R8vZ0nRXqq6rkueboxpkjvLGU9fWifiX/ZZFxQ==}
+    peerDependencies:
+      '@types/react': '>=18'
+      react: '>=18'
+
   react-native-enriched-markdown@file:apps/mobile/deps/react-native-enriched-markdown-1.2.0-t3.21-cc403e25.tgz:
     resolution: {integrity: sha512-DfLFzQmHF7z1cQkEqvc9eWGsPDkjb/DCPLFFAADKsct3sb+aMSTf8B9UgtDyvLJh/nr1cXRqmf1Jy2YSpjLZRA==, tarball: file:apps/mobile/deps/react-native-enriched-markdown-1.2.0-t3.21-cc403e25.tgz}
     version: 1.2.0-t3.21
@@ -18443,6 +18477,30 @@ snapshots:
 
   '@noxcturnal/noxcturnal-win32-x64-msvc@0.1.14':
     optional: true
+
+  '@office/canvas-core@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core': {}
+
+  '@office/canvas-react@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)':
+    dependencies:
+      '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@office/canvas-core': file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
+      '@office/ui': file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react: 0.564.0(react@19.3.0)
+      mdast-util-find-and-replace: 3.0.5
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+      react-markdown: 10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
+      remark-gfm: 4.0.1(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+
+  '@office/ui@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react: 0.564.0(react@19.3.0)
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
 
   '@opencode-ai/sdk@1.15.13(patch_hash=8baa895f1aa22188d41ec6b96e3cbce8d43af74e7e8f57ea497341df40bc1fe4)':
     dependencies:
@@ -26820,6 +26878,24 @@ snapshots:
   react-is@18.3.1: {}
 
   react-is@19.2.7: {}
+
+  react-markdown@10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1):
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      '@types/react': 19.3.0
+      devlop: 1.1.0
+      hast-util-to-jsx-runtime: 2.3.6(supports-color@8.1.1)
+      html-url-attributes: 3.0.1
+      mdast-util-to-hast: 13.2.1(patch_hash=57ea46c73aea3c876ab8d351fe0482ddd081dcb4a0610576e399dbe5eb59d2b1)
+      react: 19.3.0
+      remark-parse: 11.0.0(supports-color@8.1.1)
+      remark-rehype: 11.1.2
+      unified: 11.0.5
+      unist-util-visit: 5.2.0
+      vfile: 6.0.3
+    transitivePeerDependencies:
+      - supports-color
 
   react-native-enriched-markdown@file:apps/mobile/deps/react-native-enriched-markdown-1.2.0-t3.21-cc403e25.tgz(katex@0.16.47)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:

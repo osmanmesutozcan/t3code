@@ -29,6 +29,7 @@ const RIGHT_PANEL_KINDS = [
   "pull-request",
   "pull-requests",
   "subagents",
+  "office",
   "issue",
   "thread",
   "linked-thread",
@@ -93,6 +94,12 @@ export type RightPanelSurface =
     }
   | { id: "pull-requests"; kind: "pull-requests" }
   | { id: "subagents"; kind: "subagents" }
+  | {
+      id: "office";
+      kind: "office";
+      /** The open Office canvas; absent while the list of canvases shows. */
+      canvasSlug?: string;
+    }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
    * the reference lives in the id so several issues can stay open as peer tabs.
@@ -228,6 +235,8 @@ interface RightPanelStoreState {
     device: Pick<DeviceTabTarget, "hostId" | "deviceId">,
   ) => void;
   renameDevice: (ref: ScopedThreadRef, surfaceId: string, title: string, fallback: string) => void;
+  /** Shows a canvas in the thread's Office tab, or the list of canvases for null. */
+  setOfficeCanvas: (ref: ScopedThreadRef, canvasSlug: string | null) => void;
   openBrowser: (ref: ScopedThreadRef, tabId: string | null) => void;
   openFile: (
     ref: ScopedThreadRef,
@@ -361,6 +370,8 @@ const singletonSurface = (
       return { id: "pull-requests", kind };
     case "subagents":
       return { id: "subagents", kind };
+    case "office":
+      return { id: "office", kind };
     case "device":
       return { id: "device", kind };
   }
@@ -809,6 +820,17 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                       const { folderTrail: _invalid, ...rest } = surface;
                       surface = rest;
                     }
+                    if (surface.kind === "office") {
+                      return [
+                        {
+                          id: "office",
+                          kind: "office",
+                          ...(typeof surface.canvasSlug === "string"
+                            ? { canvasSlug: surface.canvasSlug }
+                            : {}),
+                        },
+                      ];
+                    }
                     if (surface.kind === "file") {
                       const revealLine =
                         typeof surface.revealLine === "number" &&
@@ -1212,6 +1234,17 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                     ...surface,
                     title: title.trim() || surface.target?.name || fallback,
                   }
+                : surface,
+            ),
+          })),
+        ),
+      setOfficeCanvas: (ref, canvasSlug) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) => ({
+            ...current,
+            surfaces: current.surfaces.map((surface) =>
+              surface.kind === "office"
+                ? { id: "office", kind: "office", ...(canvasSlug === null ? {} : { canvasSlug }) }
                 : surface,
             ),
           })),
