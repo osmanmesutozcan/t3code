@@ -332,9 +332,9 @@ catalogs:
       version: 11.0.5
 
 overrides:
-  '@office/canvas-core': file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
-  '@office/canvas-react': file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react
-  '@office/ui': file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui
+  '@office/canvas-core': file:/Users/osman/Code/Office/packages/canvas-core
+  '@office/canvas-react': file:/Users/osman/Code/Office/packages/canvas-react
+  '@office/ui': file:/Users/osman/Code/Office/packages/ui
   react-native-image-viewing: 0.2.2
   '@react-native/normalize-colors': 0.88.1
   '@exodus/bytes': 1.15.1
@@ -1407,11 +1407,11 @@ importers:
         specifier: 'catalog:'
         version: 1.8.0
       '@office/canvas-core':
-        specifier: file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
-        version: file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
+        specifier: file:/Users/osman/Code/Office/packages/canvas-core
+        version: file:../Office/packages/canvas-core
       '@office/canvas-react':
-        specifier: file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react
-        version: file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)
+        specifier: file:/Users/osman/Code/Office/packages/canvas-react
+        version: file:../Office/packages/canvas-react(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
         version: 1.7.0-beta.4(patch_hash=5eae399aa4f300d5c757e3bb1a3d17bb2425f338aafcd71f21cfe34cb5e63389)(@shikijs/themes@4.6.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -5972,19 +5972,19 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@office/canvas-core@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core':
-    resolution: {directory: ../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core, type: directory}
+  '@office/canvas-core@file:../Office/packages/canvas-core':
+    resolution: {directory: ../Office/packages/canvas-core, type: directory}
 
-  '@office/canvas-react@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react':
-    resolution: {directory: ../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react, type: directory}
+  '@office/canvas-react@file:../Office/packages/canvas-react':
+    resolution: {directory: ../Office/packages/canvas-react, type: directory}
     peerDependencies:
       '@base-ui/react': ^1.10.0
       lucide-react: ^0.511.0
       react: ^19.1.0
       react-dom: ^19.1.0
 
-  '@office/ui@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui':
-    resolution: {directory: ../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui, type: directory}
+  '@office/ui@file:../Office/packages/ui':
+    resolution: {directory: ../Office/packages/ui, type: directory}
     peerDependencies:
       '@base-ui/react': ^1.10.0
       lucide-react: ^0.511.0
@@ -18478,13 +18478,13 @@ snapshots:
   '@noxcturnal/noxcturnal-win32-x64-msvc@0.1.14':
     optional: true
 
-  '@office/canvas-core@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core': {}
+  '@office/canvas-core@file:../Office/packages/canvas-core': {}
 
-  '@office/canvas-react@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)':
+  '@office/canvas-react@file:../Office/packages/canvas-react(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@office/canvas-core': file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core
-      '@office/ui': file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@office/canvas-core': file:../Office/packages/canvas-core
+      '@office/ui': file:../Office/packages/ui(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       lucide-react: 0.564.0(react@19.3.0)
       mdast-util-find-and-replace: 3.0.5
       react: 19.3.0
@@ -18495,7 +18495,7 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  '@office/ui@file:../../.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@office/ui@file:../Office/packages/ui(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@0.564.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       lucide-react: 0.564.0(react@19.3.0)

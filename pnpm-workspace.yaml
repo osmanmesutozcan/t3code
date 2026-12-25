@@ -121,9 +121,9 @@ catalog:
 
 overrides:
   # Office's canvas packages depend on each other as workspace packages; build them in that checkout.
-  "@office/canvas-core": "file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-core"
-  "@office/canvas-react": "file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/canvas-react"
-  "@office/ui": "file:/Users/osman/.t3/worktrees/Office/t3-embeddable-canvas-pa-e956c31de2c08b69/packages/ui"
+  "@office/canvas-core": "file:/Users/osman/Code/Office/packages/canvas-core"
+  "@office/canvas-react": "file:/Users/osman/Code/Office/packages/canvas-react"
+  "@office/ui": "file:/Users/osman/Code/Office/packages/ui"
   # Pin every patched package, including transitive dependencies, so lockfile-free
   # release installs cannot drift past the patch. Update these with patchedDependencies.
   react-native-image-viewing: 0.2.2
