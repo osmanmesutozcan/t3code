@@ -108,8 +108,9 @@ export function RightPanelSurfaceContent(props: {
   readonly onOpenInMainView?:
     | ((surface: Extract<RightPanelSurface, { kind: "thread" | "linked-thread" }>) => void)
     | undefined;
+  readonly onOfficeSlotChange?: ((element: HTMLDivElement | null) => void) | undefined;
 }) {
-  const { surface, threadRef, visible, onCloseSurface } = props;
+  const { surface, threadRef, visible, onCloseSurface, onOfficeSlotChange } = props;
   const gt = useGT();
   if (surface === null) return null;
   switch (surface.kind) {
@@ -269,6 +270,14 @@ export function RightPanelSurfaceContent(props: {
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
     case "office":
+      if (onOfficeSlotChange) {
+        return (
+          <div
+            ref={(element) => onOfficeSlotChange(element)}
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
+          />
+        );
+      }
       return (
         <Suspense fallback={null}>
           <OfficeCanvasPanel
@@ -277,6 +286,7 @@ export function RightPanelSurfaceContent(props: {
             canvasSlug={surface.canvasSlug}
             focusNodeId={surface.focusNodeId}
             composerDraftTarget={props.composerDraftTarget}
+            visible={visible}
           />
         </Suspense>
       );

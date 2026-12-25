@@ -551,6 +551,7 @@ const updateThreadStateMap = (
     next.activeSurfaceId === null &&
     next.surfaces.length === 0 &&
     !next.dismissedDeviceSurfaceIds?.length &&
+    next.maximized !== true &&
     next.proactiveDiffTurnId === undefined &&
     next.proactiveSubagentsKey === undefined &&
     next.proactivePullRequestsKey === undefined

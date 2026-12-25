@@ -73,6 +73,20 @@ describe("rightPanelStore", () => {
     expect(office()).toEqual({ id: "office", kind: "office" });
   });
 
+  it("keeps maximized preference when closing and reopening the panel", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "office");
+    store.setMaximized(refA, true);
+    store.close(refA);
+    expect(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA),
+    ).toMatchObject({ isOpen: false, maximized: true });
+    store.toggleVisibility(refA);
+    expect(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA),
+    ).toMatchObject({ isOpen: true, maximized: true });
+  });
+
   it("records single and bulk tab closes, newest first", () => {
     const store = useRightPanelStore.getState();
     const pr = pullRequestSurface({

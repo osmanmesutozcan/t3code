@@ -173,9 +173,13 @@ function writeCitationsToClipboard(
  * Backspace after clicking the timeline must not delete the selected frame. The editor skips
  * keys while an ancestor is inert, and its listener runs after this one.
  */
-function useLeaveUnfocusedKeysToChat(rootRef: { readonly current: HTMLElement | null }) {
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window key listener held while the panel is mounted
+function useLeaveUnfocusedKeysToChat(
+  rootRef: { readonly current: HTMLElement | null },
+  active: boolean,
+) {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window key listener held while the panel is visible
   useEffect(() => {
+    if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const root = rootRef.current;
       if (!root || event.target !== root.ownerDocument.body || root.inert) return;
@@ -186,7 +190,7 @@ function useLeaveUnfocusedKeysToChat(rootRef: { readonly current: HTMLElement | 
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [rootRef]);
+  }, [rootRef, active]);
 }
 
 export default function OfficeCanvasPanel(props: {
@@ -194,12 +198,13 @@ export default function OfficeCanvasPanel(props: {
   readonly canvasSlug: string | undefined;
   readonly focusNodeId: string | undefined;
   readonly composerDraftTarget: ScopedThreadRef | DraftId;
+  readonly visible?: boolean;
 }) {
-  const { threadRef, canvasSlug, composerDraftTarget } = props;
+  const { threadRef, canvasSlug, composerDraftTarget, visible = true } = props;
   const gt = useGT();
   const { resolvedTheme } = useTheme();
   const rootRef = useRef<HTMLDivElement>(null);
-  useLeaveUnfocusedKeysToChat(rootRef);
+  useLeaveUnfocusedKeysToChat(rootRef, visible);
 
   const showCanvas = (slug: string | null) =>
     useRightPanelStore.getState().setOfficeCanvas(threadRef, slug);

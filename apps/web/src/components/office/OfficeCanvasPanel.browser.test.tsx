@@ -106,6 +106,24 @@ function installFakeOffice(options: { readonly online: boolean }) {
           },
         ] as CanvasDocument["pages"][number]["nodes"],
       },
+      {
+        id: "page-2",
+        name: "Settings",
+        connectors: [],
+        nodes: [
+          {
+            id: "settings-card",
+            type: "frame",
+            name: "Settings Card",
+            x: 0,
+            y: 0,
+            width: 320,
+            height: 200,
+            layout: "free",
+            children: [],
+          },
+        ] as CanvasDocument["pages"][number]["nodes"],
+      },
     ],
   } as unknown as CanvasDocument;
   let document = {
@@ -335,4 +353,59 @@ it("says that Office is not running, and still sends messages", async () => {
   await userEvent.click(page.getByTestId("composer-editor"));
   await userEvent.keyboard("Hello{Enter}");
   await vi.waitFor(() => expect(sentMessages()).toHaveLength(1));
+});
+
+it("keeps full-screen preference and Office canvas page and scroll position across right panel toggle", async () => {
+  using _office = installFakeOffice({ online: true });
+  const { app } = await openOfficePanel("thread-office-preserve-state");
+  await using _app = app;
+
+  await userEvent.click(page.getByRole("button", { name: /Checkout flow/ }));
+  await expect.element(page.getByLabelText("Canvas page Screens")).toBeVisible();
+
+  // Switch to the second page ("Settings") before maximizing so the floating sidebar does not cover the bottom-left page switcher.
+  await userEvent.click(page.getByRole("button", { name: "Page: Screens" }));
+  await userEvent.click(
+    page
+      .getByRole("dialog", { name: "Pages" })
+      .getByRole("button", { name: "Settings", exact: true }),
+  );
+  const settingsStage = page.getByLabelText("Canvas page Settings");
+  await expect.element(settingsStage).toBeVisible();
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-node-id="settings-card"]')).toBeInstanceOf(HTMLElement),
+  );
+
+  // Maximize the right panel.
+  await userEvent.click(page.getByRole("button", { name: /Expand panel|Maximize/i }));
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-preview-panel-maximized="true"]')).toBeInstanceOf(
+      HTMLElement,
+    ),
+  );
+
+  // Pan the canvas via wheel and record the camera transform.
+  const stageEl = document.querySelector<HTMLElement>('[aria-label="Canvas page Settings"]')!;
+  const worldEl = () => stageEl.querySelector<HTMLElement>('[style*="transform-origin"]')!;
+  const initialTransform = worldEl().style.transform;
+  stageEl.dispatchEvent(
+    new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaX: 120, deltaY: 85 }),
+  );
+  await vi.waitFor(() => expect(worldEl().style.transform).not.toBe(initialTransform));
+  const pannedTransform = worldEl().style.transform;
+
+  // Toggle the right panel off and back on.
+  const toggleButton = () =>
+    document.querySelector<HTMLButtonElement>("[data-right-panel-toggle]")!;
+  await userEvent.click(toggleButton());
+  await vi.waitFor(() => expect(document.querySelector("[data-preview-panel-mode]")).toBeNull());
+
+  await userEvent.click(toggleButton());
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-preview-panel-maximized="true"]')).toBeInstanceOf(
+      HTMLElement,
+    ),
+  );
+  await expect.element(settingsStage).toBeVisible();
+  expect(worldEl().style.transform).toBe(pannedTransform);
 });

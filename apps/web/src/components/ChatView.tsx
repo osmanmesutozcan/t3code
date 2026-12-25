@@ -60,6 +60,7 @@ import { useLogicalProjectEnvironments } from "../hooks/useLogicalProjectEnviron
 import { useStableCallback } from "../hooks/useStableCallback";
 import { useProjectScriptEditing } from "./chat/useProjectScriptEditing";
 import { RightPanelSurfaceContent } from "./chat/RightPanelSurfaceContent";
+import { PersistentOfficeCanvasHost } from "./office/PersistentOfficeCanvasHost";
 import {
   filterNonRolledBackSubagentShells,
   hasAnyThreadSubagents,
@@ -938,6 +939,7 @@ export default function ChatView(props: ChatViewProps) {
   // Focusing the composer without a tap raises the on-screen keyboard on touch devices.
   const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
   const [workspaceLayoutElement, setWorkspaceLayoutElement] = useState<HTMLDivElement | null>(null);
+  const [officeSlotElement, setOfficeSlotElement] = useState<HTMLDivElement | null>(null);
   const threadPanelPopoverAnchorRef = useRef<HTMLElement | null>(null);
   const [terminalUiLaunchContext, setTerminalUiLaunchContext] =
     useState<TerminalLaunchContext | null>(null);
@@ -4044,6 +4046,7 @@ export default function ChatView(props: ChatViewProps) {
       sideChatParentPanel={sideChatParentPanel}
       onBackToSubagents={subagentsSurfaceAvailable ? addSubagentsSurfaceStable : undefined}
       onOpenInMainView={openSurfaceInMainView}
+      onOfficeSlotChange={embedded ? undefined : setOfficeSlotElement}
       terminal={{
         launchContext: activeTerminalLaunchContext ?? null,
         keybindings,
@@ -4860,6 +4863,23 @@ export default function ChatView(props: ChatViewProps) {
         {activeThreadRef && !embedded ? (
           <RightPanelTerminalReconciler threadRef={activeThreadRef} />
         ) : null}
+        {activeThreadRef && !embedded
+          ? (() => {
+              const officeSurface = rightPanelState.surfaces.find(
+                (surface) => surface.kind === "office",
+              );
+              return officeSurface ? (
+                <PersistentOfficeCanvasHost
+                  key={scopedThreadKey(activeThreadRef)}
+                  threadRef={activeThreadRef}
+                  surface={officeSurface}
+                  composerDraftTarget={composerDraftTarget}
+                  slot={officeSlotElement}
+                  visible={rightPanelOpen && renderedRightPanelSurface?.kind === "office"}
+                />
+              ) : null;
+            })()
+          : null}
       </div>
 
       {rightPanelPresent && activeThreadRef && !embedded ? (
