@@ -8,18 +8,29 @@ import {
   useOfficeCanvases,
   type CanvasCitation,
 } from "@office/canvas-react";
+import { buildNodeCitations } from "@office/canvas-core/citations";
+import type { DocumentDetail } from "@office/canvas-core/types";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import {
+  COMPOSER_CONTEXT_CLIPBOARD_MIME,
+  encodeComposerContextFragment,
+} from "@t3tools/shared/composerContextClipboard";
+import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { T, useGT } from "gt-react";
 import { PinIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ClipboardEvent, useEffect, useRef, useState } from "react";
 
+import { COMPOSER_TEXT_CLIPBOARD_MIME } from "~/components/composerInlineTokenPaste";
 import { RelativeTime } from "~/components/RelativeTime";
 import { RenderErrorBoundary } from "~/components/RenderErrorBoundary";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Spinner } from "~/components/ui/spinner";
+import { toastManager } from "~/components/ui/toast";
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { useTheme } from "~/hooks/useTheme";
+import { reviewCommentContextRecord } from "~/lib/composerContextRecords";
+import { isEditableFocused } from "~/lib/editableFocus";
 import { officeCanvasReviewComment } from "~/lib/officeCanvasContext";
 import { registerOfficeCanvasFlush } from "~/lib/officeCanvasFlush";
 import { OFFICE_CANVAS_PANEL_ATTRIBUTE } from "~/lib/officeCanvasKeys";
@@ -123,6 +134,40 @@ function OfficeCanvasPicker(props: { onOpen: (slug: string) => void }) {
   );
 }
 
+/** The chip carries the comment, so the agent must not read it a second time. */
+function chipOf(citation: CanvasCitation) {
+  const { comment: _comment, ...node } = citation;
+  return officeCanvasReviewComment(citation, formatCanvasCitationsForAgent([node]));
+}
+
+/** Chips for a T3 composer, and text that names the nodes for anywhere else. */
+function writeCitationsToClipboard(
+  clipboardData: DataTransfer,
+  citations: ReadonlyArray<CanvasCitation>,
+  threadRef: ScopedThreadRef,
+): boolean {
+  if (citations.length === 0) return false;
+  const records = citations.map((citation) => reviewCommentContextRecord(chipOf(citation)));
+  const fragment = encodeComposerContextFragment({
+    version: 1,
+    source: { environmentId: threadRef.environmentId },
+    records,
+  });
+  if (fragment === null) return false;
+  clipboardData.setData(
+    "text/plain",
+    citations
+      .map(({ summary, canvasTitle, canvasSlug }) => `${summary} - ${canvasTitle} (${canvasSlug})`)
+      .join("\n"),
+  );
+  clipboardData.setData(
+    COMPOSER_TEXT_CLIPBOARD_MIME,
+    records.map((record) => formatComposerContextReference(record)).join(" "),
+  );
+  clipboardData.setData(COMPOSER_CONTEXT_CLIPBOARD_MIME, fragment);
+  return true;
+}
+
 /**
  * The editor also takes keys pressed while nothing has focus. Here those are the chat's, so a
  * Backspace after clicking the timeline must not delete the selected frame. The editor skips
@@ -160,14 +205,28 @@ export default function OfficeCanvasPanel(props: {
     useRightPanelStore.getState().setOfficeCanvas(threadRef, slug);
   const cite = (citations: ReadonlyArray<CanvasCitation>) => {
     const { addReviewComment } = useComposerDraftStore.getState();
-    for (const citation of citations) {
-      // The chip carries the comment, so the agent must not read it a second time.
-      const { comment: _comment, ...node } = citation;
-      addReviewComment(
-        composerDraftTarget,
-        officeCanvasReviewComment(citation, formatCanvasCitationsForAgent([node])),
-      );
-    }
+    for (const citation of citations) addReviewComment(composerDraftTarget, chipOf(citation));
+  };
+
+  const documentRef = useRef<DocumentDetail | null>(null);
+  const selectedIdsRef = useRef<ReadonlyArray<string>>([]);
+  const copySelectedNodes = (event: ClipboardEvent<HTMLElement>) => {
+    const target = event.target as Element;
+    const canvas = documentRef.current;
+    if (!canvas?.canvasData || !target.closest("[data-canvas-editor]")) return;
+    // Text selected in the inspector or a field copies as text.
+    if (isEditableFocused(target)) return;
+    const selection = target.ownerDocument.getSelection();
+    if (selection && !selection.isCollapsed && event.currentTarget.contains(selection.anchorNode))
+      return;
+    const citations = buildNodeCitations(canvas.canvasData, canvas, selectedIdsRef.current);
+    if (!writeCitationsToClipboard(event.clipboardData, citations, threadRef)) return;
+    event.preventDefault();
+    toastManager.add({
+      type: "success",
+      title: gt`Copied from the canvas`,
+      description: gt`Paste into a message to reference it.`,
+    });
   };
 
   return (
@@ -175,6 +234,7 @@ export default function OfficeCanvasPanel(props: {
       ref={rootRef}
       {...{ [OFFICE_CANVAS_PANEL_ATTRIBUTE]: "" }}
       className="min-h-0 flex-1 overflow-hidden"
+      onCopy={copySelectedNodes}
     >
       <RenderErrorBoundary
         resetKeys={[canvasSlug]}
@@ -201,6 +261,12 @@ export default function OfficeCanvasPanel(props: {
               onBack={() => showCanvas(null)}
               onDeleted={() => showCanvas(null)}
               onSlugChanged={showCanvas}
+              onDocumentChange={(document) => {
+                documentRef.current = document;
+              }}
+              onSelectionChange={(nodeIds) => {
+                selectedIdsRef.current = nodeIds;
+              }}
             />
           )}
         </OfficeCanvasProvider>

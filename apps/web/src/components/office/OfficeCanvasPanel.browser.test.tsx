@@ -93,6 +93,17 @@ function installFakeOffice(options: { readonly online: boolean }) {
             layout: "free",
             children: [],
           },
+          {
+            id: "footer",
+            type: "frame",
+            name: "Footer",
+            x: 0,
+            y: 260,
+            width: 320,
+            height: 80,
+            layout: "free",
+            children: [],
+          },
         ] as CanvasDocument["pages"][number]["nodes"],
       },
     ],
@@ -267,6 +278,52 @@ it("cites a frame in the composer and saves canvas edits before the message goes
     "office",
   );
   expect(sentMessages()).toHaveLength(1);
+});
+
+it("copies selected frames as chips for the composer and as text for other apps", async () => {
+  using _office = installFakeOffice({ online: true });
+  const { app, ref } = await openOfficePanel("thread-office-copy");
+  await using _app = app;
+  const copiedText: Array<string | undefined> = [];
+  const recordCopy = (event: ClipboardEvent) =>
+    copiedText.push(event.clipboardData?.getData("text/plain"));
+  const citedLabels = () =>
+    useComposerDraftStore
+      .getState()
+      .getComposerDraft(ref)
+      ?.reviewComments.map(({ rangeLabel }) => rangeLabel);
+
+  await userEvent.click(page.getByRole("button", { name: /Checkout flow/ }));
+  const node = (id: string) =>
+    document.querySelector<HTMLElement>(`[data-canvas-editor] [data-node-id="${id}"]`)!;
+  await vi.waitFor(() => expect(node("footer")).toBeInstanceOf(HTMLElement));
+  await userEvent.click(node("hero"));
+  await userEvent.keyboard("{Shift>}");
+  await userEvent.click(node("footer"));
+  await userEvent.keyboard("{/Shift}");
+  window.addEventListener("copy", recordCopy);
+  await userEvent.copy();
+  window.removeEventListener("copy", recordCopy);
+  expect(copiedText).toHaveLength(1);
+  const lines = copiedText[0]!.split("\n");
+  expect(lines).toHaveLength(2);
+  expect(lines[0]).toMatch(/^\[frame #hero\] Hero.* - Checkout flow \(checkout\)$/);
+  expect(lines[1]).toMatch(/^\[frame #footer\] Footer.* - Checkout flow \(checkout\)$/);
+  await expect.element(page.getByText("Copied from the canvas")).toBeVisible();
+
+  await userEvent.click(page.getByTestId("composer-editor"));
+  await userEvent.paste();
+  await expect.element(page.getByRole("button", { name: /Office canvas, Hero/ })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: /Office canvas, Footer/ })).toBeVisible();
+  expect(citedLabels()).toEqual(["Hero", "Footer"]);
+  expect(useComposerDraftStore.getState().getComposerDraft(ref)?.reviewComments[0]?.diff).toContain(
+    'node_id="hero"',
+  );
+
+  await userEvent.paste();
+  // A second paste adds chips, but the agent still gets each frame once.
+  await expect.element(page.getByRole("button", { name: /Office canvas, Hero/ })).toHaveLength(2);
+  expect(citedLabels()).toEqual(["Hero", "Footer"]);
 });
 
 it("says that Office is not running, and still sends messages", async () => {

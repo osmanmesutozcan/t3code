@@ -19,6 +19,12 @@ import {
 import { restorePastedMarkdownLinks } from "@t3tools/shared/markdownClipboard";
 import { readThreadShell } from "~/state/entities";
 
+/**
+ * Chips as message text, for a copy whose plain text is written for other apps instead. Goes with
+ * a context fragment.
+ */
+export const COMPOSER_TEXT_CLIPBOARD_MIME = "application/x-t3-composer-text";
+
 const threadTitle = (ref: ScopedThreadRef) => readThreadShell(ref)?.title;
 
 // Matches ProseMirror's default clipboard parser, which a custom handlePaste bypasses. A leading
@@ -37,7 +43,8 @@ export function readPastedComposerClipboard(
   const plain = readPastedPlainText(clipboardData);
   if (plainTextOnly || !plain) return { text: plain, context: null };
   const html = clipboardData.getData("text/html");
-  const text = restorePastedMarkdownLinks(plain, html);
+  const text =
+    clipboardData.getData(COMPOSER_TEXT_CLIPBOARD_MIME) || restorePastedMarkdownLinks(plain, html);
   const copied =
     decodeComposerContextFragment(clipboardData.getData(COMPOSER_CONTEXT_CLIPBOARD_MIME)) ??
     decodeComposerContextClipboardHtml(html);
