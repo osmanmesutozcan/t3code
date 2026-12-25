@@ -1,4 +1,7 @@
+import type { ScopedThreadRef } from "@t3tools/contracts";
+
 import type { ReviewCommentContext } from "../reviewCommentContext";
+import { useRightPanelStore } from "../rightPanelStore";
 
 // Kept free of `@office/*` imports: chips and the composer load with the app, the editor does not.
 const SECTION_PREFIX = "office-canvas:";
@@ -40,4 +43,34 @@ export function officeCanvasReviewComment(
     diff: agentText,
     fenceLanguage: "xml",
   };
+}
+
+/** Reads back what a citation points at. The record has no fields for it, only the agent's text. */
+export function citedOfficeCanvasNode(comment: {
+  readonly sectionId: string;
+  readonly diff: string;
+}): { canvasSlug: string; nodeId: string | null; heading: string | null } {
+  const node = new DOMParser()
+    .parseFromString(comment.diff, "text/html")
+    .querySelector("selected_canvas_node");
+  return {
+    canvasSlug: comment.sectionId.slice(SECTION_PREFIX.length),
+    nodeId: node?.getAttribute("node_id") ?? null,
+    heading: node?.getAttribute("heading")?.replaceAll(" > ", " › ") ?? null,
+  };
+}
+
+/** Opens a canvas in the thread's right panel, at a node of it if one is given. */
+export function openOfficeCanvas(
+  threadRef: ScopedThreadRef,
+  canvasSlug: string,
+  nodeId: string | null,
+): void {
+  const panels = useRightPanelStore.getState();
+  panels.open(threadRef, "office");
+  panels.setOfficeCanvas(threadRef, canvasSlug);
+  if (nodeId === null) return;
+  // The editor moves only when its focus changes, so one opened at this node before needs a
+  // render without it first.
+  setTimeout(() => panels.setOfficeCanvas(threadRef, canvasSlug, nodeId));
 }

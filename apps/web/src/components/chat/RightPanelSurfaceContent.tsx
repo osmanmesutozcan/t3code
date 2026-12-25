@@ -275,6 +275,7 @@ export function RightPanelSurfaceContent(props: {
             key={scopedThreadKey(threadRef)}
             threadRef={threadRef}
             canvasSlug={surface.canvasSlug}
+            focusNodeId={surface.focusNodeId}
             composerDraftTarget={props.composerDraftTarget}
           />
         </Suspense>

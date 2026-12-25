@@ -1,6 +1,5 @@
 import {
   CanvasOfflineState,
-  createCanvasClient,
   DocumentIconTile,
   formatCanvasCitationsForAgent,
   OfficeCanvas,
@@ -25,9 +24,7 @@ import { officeCanvasReviewComment } from "~/lib/officeCanvasContext";
 import { registerOfficeCanvasFlush } from "~/lib/officeCanvasFlush";
 import { OFFICE_CANVAS_PANEL_ATTRIBUTE } from "~/lib/officeCanvasKeys";
 import { useRightPanelStore } from "~/rightPanelStore";
-
-// One client for every thread's panel, so they share its cache and event stream.
-const officeClient = createCanvasClient({ actor: "t3" });
+import { officeClient } from "./officeClient";
 
 type OfficeCanvasSummary = ReturnType<typeof useOfficeCanvases>["canvases"][number];
 
@@ -150,6 +147,7 @@ function useLeaveUnfocusedKeysToChat(rootRef: { readonly current: HTMLElement | 
 export default function OfficeCanvasPanel(props: {
   readonly threadRef: ScopedThreadRef;
   readonly canvasSlug: string | undefined;
+  readonly focusNodeId: string | undefined;
   readonly composerDraftTarget: ScopedThreadRef | DraftId;
 }) {
   const { threadRef, canvasSlug, composerDraftTarget } = props;
@@ -195,6 +193,7 @@ export default function OfficeCanvasPanel(props: {
           ) : (
             <OfficeCanvas
               slug={canvasSlug}
+              focusNodeId={props.focusNodeId ?? null}
               chrome={{ topBar: "compact" }}
               citeLabel={gt`Cite in chat`}
               onCite={cite}

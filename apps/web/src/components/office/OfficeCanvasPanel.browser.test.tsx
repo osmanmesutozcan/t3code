@@ -157,7 +157,8 @@ function installFakeOffice(options: { readonly online: boolean }) {
 }
 
 async function openOfficePanel(threadId: string) {
-  await page.viewport(1600, 1000);
+  // Wide enough that the floating sidebar leaves the composer clear.
+  await page.viewport(2200, 1000);
   await using stack = new AsyncDisposableStack();
   const thread = threadWithHistory(threadId, 1);
   stack.use(installFakeEnvironment([thread], { acceptCommands: true }));
@@ -195,8 +196,10 @@ it("cites a frame in the composer and saves canvas edits before the message goes
   await vi.waitFor(() =>
     expect(document.querySelector('[data-node-id="hero"]')).toBeInstanceOf(HTMLElement),
   );
-  const hero = document.querySelector<HTMLElement>('[data-node-id="hero"]')!;
-  await userEvent.click(hero);
+  // Looked up again each time: opening the canvas anew replaces its elements.
+  const hero = () =>
+    document.querySelector<HTMLElement>('[data-canvas-editor] [data-node-id="hero"]')!;
+  await userEvent.click(hero());
 
   // Letters pick canvas tools instead of landing in the composer.
   await userEvent.keyboard("v");
@@ -219,12 +222,29 @@ it("cites a frame in the composer and saves canvas edits before the message goes
     .element(page.getByTestId("composer-editor").getByText("Hero", { exact: true }))
     .toBeVisible();
 
+  // The chip shows the frame and the note, not the agent's markup, and leads back to the canvas.
+  await userEvent.click(page.getByRole("button", { name: /Office canvas, Hero/ }));
+  const card = page.getByRole("dialog");
+  await expect.element(card.getByText("Make it calmer")).toBeVisible();
+  await expect.element(card.getByText("Checkout flow › Screens")).toBeVisible();
+  await expect.element(card.getByRole("img", { name: "Checkout flow, Hero" })).toBeVisible();
+  await expect.element(card.getByText("selected_canvas_node")).not.toBeInTheDocument();
+  useRightPanelStore.getState().setOfficeCanvas(ref, null);
+  await userEvent.click(card.getByRole("button", { name: "Open canvas" }));
+  await expect.element(card).not.toBeInTheDocument();
+  await expect.element(stage).toBeVisible();
+  await vi.waitFor(() =>
+    expect(
+      selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, ref),
+    ).toMatchObject({ canvasSlug: "checkout", focusNodeId: "hero" }),
+  );
+
   // Keys pressed while nothing has focus are the chat's: the selected frame stays.
   (document.activeElement as HTMLElement | null)?.blur();
   await userEvent.keyboard("{Backspace}");
 
   const releaseSave = office.holdSaves();
-  await userEvent.click(hero);
+  await userEvent.click(hero());
   await userEvent.keyboard("{ArrowRight}");
   await userEvent.click(page.getByTestId("composer-editor"));
   await userEvent.keyboard("Look at this{Enter}{Enter}");
@@ -240,7 +260,7 @@ it("cites a frame in the composer and saves canvas edits before the message goes
   await vi.waitFor(() => expect(draft()?.reviewComments ?? []).toEqual([]));
 
   // The canvas duplicates the frame, and the chat does not open its diff for the same keys.
-  await userEvent.click(hero);
+  await userEvent.click(hero());
   await userEvent.keyboard("{ControlOrMeta>}d{/ControlOrMeta}");
   await vi.waitFor(() => expect(office.patches).toHaveLength(2));
   expect(selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, ref)?.kind).toBe(

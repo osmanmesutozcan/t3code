@@ -21,6 +21,7 @@ import {
   isVideoAttachment,
 } from "../../types";
 import { EnvironmentContextChip } from "../EnvironmentContextChip";
+import { OfficeCanvasCitationCard } from "../office/OfficeCanvasCitationCard";
 import { ThreadContextChip } from "../ThreadContextChip";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
 import { fileToolResultGridClassName, fileToolResultLineNumberClassName } from "./FileToolResult";
@@ -77,6 +78,13 @@ const LazyUserMessageReviewCommentCard = lazy(() =>
 
 function preloadUserMessageReviewCommentCard(): void {
   preloadChunk(loadUserMessageReviewCommentCard);
+}
+
+function TimelineOfficeCanvasCard(props: {
+  record: Extract<KnownComposerContextRecord, { kind: "review-comment" }>;
+}) {
+  const { threadRef } = use(TimelineRowCtx);
+  return <OfficeCanvasCitationCard comment={props.record} threadRef={threadRef} />;
 }
 
 function FileQuoteCard(props: {
@@ -568,7 +576,9 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
             />
           );
         }
-        const details = (
+        const details = isOfficeCanvas ? (
+          <TimelineOfficeCanvasCard record={record} />
+        ) : (
           <Suspense fallback={null}>
             <LazyUserMessageReviewCommentCard comment={{ ...record, id: record.contextId }} />
           </Suspense>

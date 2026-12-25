@@ -99,6 +99,8 @@ export type RightPanelSurface =
       kind: "office";
       /** The open Office canvas; absent while the list of canvases shows. */
       canvasSlug?: string;
+      /** Node the canvas was opened at. Not kept across reloads. */
+      focusNodeId?: string;
     }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
@@ -236,7 +238,7 @@ interface RightPanelStoreState {
   ) => void;
   renameDevice: (ref: ScopedThreadRef, surfaceId: string, title: string, fallback: string) => void;
   /** Shows a canvas in the thread's Office tab, or the list of canvases for null. */
-  setOfficeCanvas: (ref: ScopedThreadRef, canvasSlug: string | null) => void;
+  setOfficeCanvas: (ref: ScopedThreadRef, canvasSlug: string | null, focusNodeId?: string) => void;
   openBrowser: (ref: ScopedThreadRef, tabId: string | null) => void;
   openFile: (
     ref: ScopedThreadRef,
@@ -1238,13 +1240,18 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             ),
           })),
         ),
-      setOfficeCanvas: (ref, canvasSlug) =>
+      setOfficeCanvas: (ref, canvasSlug, focusNodeId) =>
         set((state) =>
           userAction(state, scopedThreadKey(ref), (current) => ({
             ...current,
             surfaces: current.surfaces.map((surface) =>
               surface.kind === "office"
-                ? { id: "office", kind: "office", ...(canvasSlug === null ? {} : { canvasSlug }) }
+                ? {
+                    id: "office",
+                    kind: "office",
+                    ...(canvasSlug === null ? {} : { canvasSlug }),
+                    ...(focusNodeId === undefined ? {} : { focusNodeId }),
+                  }
                 : surface,
             ),
           })),

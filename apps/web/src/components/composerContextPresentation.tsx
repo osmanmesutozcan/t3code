@@ -55,6 +55,7 @@ import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { isQueuedFileAttachment, isQueuedImageAttachment } from "./chat/queuedMessageEdit";
 import { ComposerPendingTerminalContextChip } from "./chat/ComposerPendingTerminalContexts";
 import { EnvironmentContextChip } from "./EnvironmentContextChip";
+import { OfficeCanvasCitationCard } from "./office/OfficeCanvasCitationCard";
 import { ThreadContextChip } from "./ThreadContextChip";
 import { useLinkedEnvironments } from "~/state/peerLinks";
 import {
@@ -381,6 +382,7 @@ function ReviewCommentContextChip(props: {
   const messages = useMessages();
   const isFileQuote = !props.isPullRequest && isFileQuoteReviewComment(props.record);
   const isOfficeCanvas = isOfficeCanvasContext(props.record);
+  const { threadRef } = use(ComposerContextActionsContext);
   return (
     <ContextChip
       icon={
@@ -404,7 +406,13 @@ function ReviewCommentContextChip(props: {
               ? msg("Office canvas")
               : msg("Review comment")
       }
-      details={<ComposerReviewCommentDetails comment={props.record} />}
+      details={
+        isOfficeCanvas ? (
+          <OfficeCanvasCitationCard comment={props.record} threadRef={threadRef ?? null} />
+        ) : (
+          <ComposerReviewCommentDetails comment={props.record} />
+        )
+      }
       detailsMode={props.detailsMode}
       kind={props.kind}
     />
