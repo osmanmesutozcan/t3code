@@ -66,6 +66,7 @@ import {
 } from "./ui/sidebar";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
+import { useSidebarPinned } from "../sidebarPin";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
@@ -326,6 +327,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const { toggleSidebar } = useSidebar();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
   const isSidebarVisible = useSidebarVisibility();
+  const [pinned] = useSidebarPinned();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
   const stageBackdropVariant = useSidebarStageBackdropVariant(environmentIdentificationMode);
   const shortcutLabel = shortcutLabelForCommand(keybindings, "sidebar.toggle", {
@@ -391,7 +393,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
     <>
       {/* Drag regions apply in document order, so the page header under the open sidebar would
           swallow clicks on the sidebar's own header buttons without this later no-drag area. */}
-      {isElectron && showSidebar && isSidebarVisible ? (
+      {isElectron && showSidebar && isSidebarVisible && !pinned ? (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed top-0 left-0 hidden h-[var(--workspace-topbar-height)] w-(--sidebar-width) [-webkit-app-region:no-drag] md:block"
@@ -440,6 +442,7 @@ export function AppSidebarLayout({
 }) {
   const gt = useGT();
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
+  const [pinned] = useSidebarPinned();
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({
     observedKey: null,
     pendingKey: null,
@@ -491,6 +494,7 @@ export function AppSidebarLayout({
         className="h-dvh! min-h-0!"
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
         data-window-fullscreen={isWindowFullscreen ? "" : undefined}
+        data-sidebar-overlay={pinned ? undefined : ""}
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
@@ -500,7 +504,7 @@ export function AppSidebarLayout({
             <Sidebar
               side="left"
               collapsible="offcanvas"
-              overlay
+              overlay={!pinned}
               data-app-sidebar=""
               {...sidebarArea}
               role="navigation"

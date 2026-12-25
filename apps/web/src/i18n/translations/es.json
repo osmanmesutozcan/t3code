@@ -6448,6 +6448,8 @@
   "3fe91fa543770231": "Configurar…",
   "a348c948219c6dbf": "Restaurar el frontend incluido",
   "9cf217639b7829ef": "Mostrar u ocultar la barra lateral principal",
+  "c5dfbb729941a6c3": "Desfijar barra lateral",
+  "548bb36518f954c7": "Fijar barra lateral",
   "5a5871ff4f304d82": ["Mostrar u ocultar la barra lateral principal (", ["shortcut"], ")"],
   "3d57efc5e941cd4b": "Hilos",
   "9ca05b5fe661652d": "Buscar refs...",

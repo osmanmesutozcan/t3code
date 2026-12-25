@@ -1,4 +1,11 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  PinIcon,
+  PinOffIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -45,6 +52,7 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { useSidebarPinned } from "../../sidebarPin";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -96,6 +104,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      <SidebarPinButton onBackdrop={backdropVariant !== null} />
     </div>
   );
 });
@@ -123,7 +132,36 @@ export function SidebarBrandWidthProbe({
         <SidebarBrandMark onBackdrop={false} />
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
       </div>
+      {/* The pin button and the header gap before it. */}
+      <div className="ml-2 w-[var(--workspace-titlebar-control-size)]" />
     </div>
+  );
+}
+
+export function SidebarPinButton({ onBackdrop }: { onBackdrop: boolean }) {
+  const gt = useGT();
+  const [pinned, setPinned] = useSidebarPinned();
+  const label = pinned ? gt`Unpin sidebar` : gt`Pin sidebar`;
+  const Icon = pinned ? PinOffIcon : PinIcon;
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          aria-label={label}
+          className={cn(
+            "z-10 hidden shrink-0 [-webkit-app-region:no-drag] md:inline-flex",
+            onBackdrop && "relative top-auto translate-y-0",
+          )}
+          onClick={() => setPinned(!pinned)}
+          size="icon-sm"
+          variant={onBackdrop ? "media-navigation" : "ghost"}
+        />
+      }
+      label={label}
+      side="bottom"
+    >
+      <Icon className="size-3.5" />
+    </SharedTooltipTrigger>
   );
 }
 

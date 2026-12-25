@@ -21,6 +21,7 @@ vi.mock(import("../state/server"), async (original) => {
 vi.mock(import("./Sidebar"), () => ({ default: (() => null) as never }));
 
 import { AppSidebarLayout } from "./AppSidebarLayout";
+import { SidebarPinButton } from "./sidebar/SidebarChrome";
 
 describe("sidebar toggle shortcut", () => {
   it("leaves the key to a focused terminal when its rule excludes terminalFocus", async () => {
@@ -180,4 +181,44 @@ it("opens over the page without moving the content or its title bar", async () =
   await userEvent.click(screen.getByRole("button", { name: /Toggle main sidebar/ }));
   await vi.waitFor(() => expect(wrapper.dataset.sidebarState).toBe("collapsed"));
   expect(measure()).toEqual(before);
+});
+
+it("moves the page aside while pinned and floats over it again once unpinned", async () => {
+  await page.viewport(1280, 800);
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+  localStorage.removeItem("chat_thread_sidebar_open");
+  localStorage.removeItem("chat_thread_sidebar_pinned");
+  await using screen = await render(
+    <AppSidebarLayout>
+      <main className="relative min-w-0 flex-1" data-testid="content">
+        <header className={COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS} data-testid="header">
+          <div className="flex justify-end">
+            <SidebarPinButton onBackdrop={false} />
+          </div>
+        </header>
+      </main>
+    </AppSidebarLayout>,
+  );
+  const find = (selector: string) => screen.container.querySelector<HTMLElement>(selector)!;
+  const left = () => find('[data-testid="content"]').getBoundingClientRect().left;
+  const inset = () => parseFloat(getComputedStyle(find('[data-testid="header"]')).paddingLeft);
+  const sidebarWidth = find('[data-slot="sidebar-container"]').getBoundingClientRect().width;
+  const floatingInset = inset();
+  expect(left()).toBe(0);
+  expect(floatingInset).toBeGreaterThan(0);
+
+  await userEvent.click(screen.getByRole("button", { name: "Pin sidebar", exact: true }));
+  await vi.waitFor(() => expect(left()).toBe(sidebarWidth));
+  expect(inset()).toBe(0);
+  expect(localStorage.getItem("chat_thread_sidebar_pinned")).toBe("true");
+
+  await userEvent.click(screen.getByRole("button", { name: /Toggle main sidebar/ }));
+  await vi.waitFor(() => expect(left()).toBe(0));
+  expect(inset()).toBe(floatingInset);
+  await userEvent.click(screen.getByRole("button", { name: /Toggle main sidebar/ }));
+  await vi.waitFor(() => expect(left()).toBe(sidebarWidth));
+
+  await userEvent.click(screen.getByRole("button", { name: "Unpin sidebar", exact: true }));
+  await vi.waitFor(() => expect(left()).toBe(0));
+  expect(inset()).toBe(floatingInset);
 });
