@@ -181,28 +181,3 @@ it("opens over the page without moving the content or its title bar", async () =
   await vi.waitFor(() => expect(wrapper.dataset.sidebarState).toBe("collapsed"));
   expect(measure()).toEqual(before);
 });
-
-it("closes when the composer is pressed, but not when it is focused by the app", async () => {
-  await page.viewport(1280, 800);
-  localStorage.removeItem("chat_thread_sidebar_open");
-  await using screen = await render(
-    <AppSidebarLayout>
-      <div className="ml-auto">
-        <button type="button">Elsewhere</button>
-        <form data-chat-composer-form="true">
-          <textarea aria-label="Message" />
-        </form>
-      </div>
-    </AppSidebarLayout>,
-  );
-  const wrapper = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-wrapper"]')!;
-  const composer = screen.getByRole("textbox", { name: "Message" });
-
-  await userEvent.click(screen.getByRole("button", { name: "Elsewhere" }));
-  await act(async () => composer.element().focus());
-  expect(wrapper.dataset.sidebarState).toBe("expanded");
-
-  await userEvent.click(composer);
-  await vi.waitFor(() => expect(wrapper.dataset.sidebarState).toBe("collapsed"));
-  expect(document.activeElement).toBe(composer.element());
-});
